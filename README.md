@@ -1,117 +1,72 @@
-# Plateforme de Ticketing Django
+# Ticketd
 
-Plateforme de gestion de tickets (helpdesk) en français, avec rôles multiples (Administrateur, Technicien, Utilisateur, Rapporteur), statistiques, recherche, et interface moderne.
+Plateforme de tickets d'assistance en français, faite avec Django. Un utilisateur ouvre un ticket, un technicien le prend en charge, et la discussion se fait dans le ticket.
+
+![L'espace technicien](docs/apercu.jpg)
 
 ## Fonctionnalités
-- Création et suivi de tickets
-- Messagerie intégrée par ticket
-- Statistiques et dashboard
-- Gestion des rôles et permissions
-- Interface responsive et professionnelle
-- Peuplement de données de démonstration
 
-## Commande simplifié et rapide
-   ```bash
-   git clone https://github.com/Projet-Ticketing/Django-Ticketing.git
-   cd Django-Ticketing
-   python3 -m venv env
-   source env/bin/activate
-   pip install -r requirements.txt
-   python manage.py makemigrations tickets && python manage.py migrate && python manage.py peuplement_demo
-   python manage.py runserver
-   ```
+- Création, recherche et suivi de tickets, avec trois priorités
+- Discussion dans chaque ticket, avec une étiquette quand une réponse est arrivée
+- Attribution et réattribution aux techniciens
+- Statistiques par statut, par technicien et dans le temps
+- Un espace par rôle, avec les groupes de Django
 
-## Installation
-1. Clonez le dépôt :
-   ```bash
-   git clone https://github.com/Projet-Ticketing/Django-Ticketing.git
-   cd Django-Ticketing
-   ```
-2. Créez un environnement virtuel :
-   ```bash
-   python3 -m venv env
-   source env/bin/activate
-   ```
-3. Installez les dépendances :
-   ```bash
-   pip install -r requirements.txt
-   ```
-4. Appliquez les migrations :
-   ```bash
-   python manage.py migrate
-   ```
+![La vie d'un ticket : nouveau, en cours, résolu, puis statistiques](docs/schema.jpg)
 
-### Créer un superutilisateur (compte admin)
-Ce compte permet d'accéder à l'interface d'administration Django :
+| Rôle | Ce qu'il fait |
+|---|---|
+| Utilisateur | Ouvre des tickets et répond aux techniciens |
+| Technicien | S'attribue des tickets, répond, clôture et consulte les statistiques |
+| Administrateur | Gère les comptes, et peut faire tout ce que fait un technicien |
+
+## Essayer en local
+
+Il faut Python 3.10 ou plus récent.
+
 ```bash
-python manage.py createsuperuser
-```
-Suivez les instructions (nom d'utilisateur, email, mot de passe).
-
-### Lancer le serveur de développement
-```bash
+git clone https://github.com/Projet-Ticketing/Django-Ticketing.git
+cd Django-Ticketing
+python3 -m venv env
+source env/bin/activate
+pip install -r requirements.txt
+python manage.py makemigrations tickets
+python manage.py migrate
+python manage.py peuplement_demo
 python manage.py runserver
 ```
-Le site sera accessible à l'adresse http://127.0.0.1:8000 dans votre navigateur.
 
-### Accéder à l'administration Django et gérer les techniciens
+Le site est ensuite sur http://127.0.0.1:8000.
 
-Pour accéder à l'interface d'administration Django :
-- Ouvrez votre navigateur et allez sur : [http://localhost:8000/admin](http://localhost:8000/admin)
-- Connectez-vous avec le compte admin créé à l'étape 6 (`createsuperuser`).
+La commande `peuplement_demo` crée de faux tickets et ces comptes :
 
-Pour ajouter un technicien :
-1. Dans l'admin, créez un nouvel utilisateur (menu Utilisateurs).
-2. Cliquez sur l'utilisateur créé pour modifier ses groupes.
-3. Ajoutez-le au groupe **Technicien**.
-4. Retirez-le du groupe **Utilisateur** si besoin (pour qu'il n'ait que le rôle technicien).
+| Rôle | Identifiant | Mot de passe |
+|---|---|---|
+| Administrateur | `admin` | `admin` |
+| Technicien | `tech1` | `test1234` |
+| Utilisateur | `client1` | `test1234` |
 
-Ainsi, le nouvel utilisateur aura accès à l'espace technicien et pourra gérer les tickets attribués.
+> [!WARNING]
+> Ces comptes servent uniquement à tester en local. La commande efface aussi les tickets et les utilisateurs existants : ne pas la lancer sur un vrai site.
 
-### Peupler la base avec des données de démonstration (optionnel)
-Pour tester avec des exemples :
-```bash
-python manage.py peuplement_demo
-```
+![La page de statistiques](docs/statistiques.jpg)
 
-### Utilisation du site
-- Rendez-vous sur la page d'accueil pour vous inscrire ou vous connecter.
-- Selon votre rôle, accédez à l'espace utilisateur ou technicien.
-- Créez, consultez et échangez sur les tickets.
-- Visualisez les statistiques et l'évolution des tickets.
+## Ajouter un technicien
 
-### Conseils et dépannage
-- Si une commande ne fonctionne pas, vérifiez que vous êtes bien dans le dossier du projet et que l'environnement virtuel est activé.
-- Pour toute question, consultez la documentation Django : https://docs.djangoproject.com/fr/5.2/
-- En cas de problème de dépendance, relancez `pip install -r requirements.txt`.
+1. Créer un compte administrateur avec `python manage.py createsuperuser`, si ce n'est pas déjà fait.
+2. Ouvrir http://127.0.0.1:8000/admin et créer l'utilisateur.
+3. L'ajouter au groupe **Technicien** et le retirer du groupe **Utilisateur**.
 
----
+## Organisation
 
-## Peuplement de données de démo
-Pour générer des utilisateurs, tickets et messages fictifs :
-```bash
-python manage.py peuplement_demo
-```
-Le peuplement va créer des utilisateurs et des tickets fictifs, pour vous connecter : 
-- Administrateur : login = admin ; password = admin
-- Technicien : login = tech1 ; password = test1234
-- Utilisateur : login = client1 ; password = test1234 
+| Dossier | Contenu |
+|---|---|
+| `tickets/` | Modèles, vues, formulaires et pages |
+| `tickets/management/commands/` | Commande `peuplement_demo` |
+| `plateforme_ticketing/` | Configuration Django |
 
-## Utilisation
-- Accédez à la page d’accueil pour vous connecter ou vous inscrire.
-- Selon votre rôle, accédez à l’espace utilisateur ou technicien.
-- Créez, consultez et échangez sur les tickets.
-- Visualisez les statistiques et l’évolution des tickets.
+Technologies : Django 5.2, SQLite, Bootstrap 5.3 et Chart.js.
 
-## Structure du projet
-- `tickets/` : app principale (modèles, vues, templates)
-- `plateforme_ticketing/` : configuration Django
-- `static/` : fichiers statiques (logo, CSS)
-- `requirements.txt` : dépendances Python
+## Auteurs
 
-## Contributeurs
-- Kylian Ascoet
-- Sacha Veillon Rodrigues
-
-## Licence
-Projet fictif à but pédagogique.
+Kylian Ascoet et Sacha Veillon Rodrigues, BUT Réseaux et Télécommunications. Projet fictif, à but pédagogique.
